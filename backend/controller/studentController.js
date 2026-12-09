@@ -1,4 +1,4 @@
-import Student from "../model/Student.js";
+import Student from "../model/student.js";
 import bcrypt from "bcryptjs";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import jwt from "jsonwebtoken";
