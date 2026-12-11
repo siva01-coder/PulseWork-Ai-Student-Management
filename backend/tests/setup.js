@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
+import Student from "../model/student.js";
+
 export const connectTestDB = async()=>{
-    const mongoURI = process.env.mongo_URI;
+    const mongoURI = process.env.MONGO_URI;
     if(!mongoURI){
         throw new Error("MONGO_URI is missing");
     }
@@ -12,7 +14,7 @@ export const connectTestDB = async()=>{
 };
 // clear test data
 export const clearTestDB =async()=>{
-    await mongoose.connection.dropDatabase();
+    await Student.deleteMany({});
 }
 
 export const closeTestDB = async()=>{

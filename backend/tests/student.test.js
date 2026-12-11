@@ -1,9 +1,14 @@
 import request from "supertest";
- import app from "../app.js";
+import jwt from "jsonwebtoken";
+import app from "../app.js";
 //  import connectDB from "../config/db.js";
 // import mongoose from "mongoose";
 import dotenv from "dotenv";
 dotenv.config();
+
+const jwtSecret=process.env.JWT_SECRET || "jest-test-secret";
+process.env.JWT_SECRET=jwtSecret;
+const adminCookie=`token=${jwt.sign({id:"jest-admin",role:"admin"},jwtSecret)}`;
 
 import{
     connectTestDB,
@@ -20,12 +25,16 @@ beforeEach(async()=>{
 });
 
 afterAll(async()=>{
-    await closeTestDB();
+    try {
+        await clearTestDB();
+    } finally {
+        await closeTestDB();
+    }
 });
 
 describe("Student API Testing",()=>{
     test("GET students",async()=>{
-        const response=await request(app).get("/api/students");
+        const response=await request(app).get("/api/students").set("Cookie",adminCookie);
         expect(response.statusCode).toBe(200);
     });
 });
@@ -42,6 +51,7 @@ test("POST student",async()=>{
     };
     const response=await request(app)
     .post("/api/students")
+    .set("Cookie",adminCookie)
     .send(newStudent);
 
     expect(response.statusCode).toBe(201);
@@ -60,8 +70,10 @@ test("PUT student",async()=>{
     };
     const response=await request(app)
     .post("/api/students")
+    .set("Cookie",adminCookie)
     .send(newStudent);
 
+    expect(response.statusCode).toBe(201);
     let studentId=response.body.student._id;
 
      const updateStudent={
@@ -75,6 +87,7 @@ test("PUT student",async()=>{
     };
     const respons =await request(app)
     .put(`/api/students/${studentId}`)
+    .set("Cookie",adminCookie)
     .send(updateStudent);
 
     expect(respons.statusCode).toBe(200);

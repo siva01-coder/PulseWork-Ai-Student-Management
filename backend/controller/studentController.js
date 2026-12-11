@@ -22,16 +22,18 @@ export const addStudent=async(req,res)=>{
        let imageUrl="";
        let imagePublicId="";
 
-       if(!req.file){
+       if(req.file){
         const result=await uploadToCloudinary(req.file.buffer)
         imageUrl=result.secure_url;
         imagePublicId=result.public_id;
        }
+       const hashedPassword=await bcrypt.hash(req.body.password,10);
        const student=await Student.create({
         name:req.body.name,
         email:req.body.email,
         department:req.body.department,
         age:req.body.age,
+        password:hashedPassword,
         imageUrl: imageUrl,
         imagePublicId: imagePublicId
        });
